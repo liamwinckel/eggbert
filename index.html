@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Eggbert">
 <title>Eggbert's Big Trip</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
-<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
+<link rel="icon" type="image/png" href="icon-192.png?v=3">
 <meta name="theme-color" content="#8fd3ff">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,8 @@
   body.launch{background:linear-gradient(#1d2b53 0%,#4a5a9a 60%,#7a7f8a 61%,#555b66 100%);color:#fff}
   body.space{background:radial-gradient(circle at 70% 15%,#3b4a9a 0%,#16194a 45%,#05061a 100%);color:#fff}
   body.shmeg{background:radial-gradient(circle at 30% 20%,#ff9ad5 0%,#9b5de5 40%,#3a1d6e 100%);color:#fff}
-  #app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;align-items:center}
+  html{background:#8fd3ff}
+  #app{position:fixed;inset:0;padding:calc(env(safe-area-inset-top) + 16px) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 8px) env(safe-area-inset-left);display:flex;flex-direction:column;align-items:center}
   .screen{display:none;flex:1;width:100%;max-width:480px;flex-direction:column;align-items:center;padding:14px 12px;min-height:0}
   .screen.on{display:flex}
   button{font-family:inherit;border:0;cursor:pointer}
@@ -275,7 +276,8 @@ const SFX={
 
 /* ---------------- Screens ---------------- */
 const $=id=>document.getElementById(id);
-function setBg(bg){document.body.className=bg||""}
+const TOP={"":"#8fd3ff",bayou:"#ffb877",launch:"#1d2b53",space:"#16194a",shmeg:"#c46ad8"};
+function setBg(bg){document.body.className=bg||""; const c=TOP[bg||""]||TOP[""]; document.documentElement.style.background=c; const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=c;}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
 function renderTitle(){
   stopLoop(); setBg("");
