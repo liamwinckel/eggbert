@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eggbert">
+<title>Eggbert's Big Trip</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#8fd3ff">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:'Fredoka',system-ui,sans-serif;color:#3b2a1a;overscroll-behavior:none}
+  body{background:linear-gradient(#8fd3ff 0%,#c8ecff 55%,#9bd77a 56%,#6fbf4f 100%)}
+  body.bayou{background:linear-gradient(#ffb877 0%,#ffd9a8 50%,#5e8c4a 51%,#2f5b3a 100%)}
+  body.launch{background:linear-gradient(#1d2b53 0%,#4a5a9a 60%,#7a7f8a 61%,#555b66 100%);color:#fff}
+  body.space{background:radial-gradient(circle at 70% 15%,#3b4a9a 0%,#16194a 45%,#05061a 100%);color:#fff}
+  body.shmeg{background:radial-gradient(circle at 30% 20%,#ff9ad5 0%,#9b5de5 40%,#3a1d6e 100%);color:#fff}
+  #app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;align-items:center}
+  .screen{display:none;flex:1;width:100%;max-width:480px;flex-direction:column;align-items:center;padding:14px 12px;min-height:0}
+  .screen.on{display:flex}
+  button{font-family:inherit;border:0;cursor:pointer}
+  .big{background:#ffcf3f;color:#5a3a00;font-size:22px;font-weight:700;padding:14px 38px;border-radius:40px;box-shadow:0 5px 0 #d99a00;margin-top:14px}
+  .big:active{transform:translateY(3px);box-shadow:0 2px 0 #d99a00}
+  .ghost{background:rgba(255,255,255,.75);color:#5a3a00;font-size:15px;font-weight:600;padding:8px 18px;border-radius:30px;margin-top:10px}
+
+  #title h1{font-size:40px;line-height:1;margin:18px 0 0;text-align:center;color:#fff;text-shadow:0 3px 0 #c77d00,0 6px 12px rgba(0,0,0,.2)}
+  #title h2{font-size:18px;margin:6px 0 0;color:#3b5a1a;font-weight:600}
+  .pair{display:flex;align-items:flex-end;gap:6px;margin:26px 0 8px}
+  .bob{animation:bob 2.4s ease-in-out infinite}
+  .bob2{animation:bob 2.4s ease-in-out .5s infinite}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+  .heart{font-size:28px;align-self:center;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{transform:scale(1.25)}}
+  .dots{display:grid;grid-template-columns:repeat(5,40px);gap:8px;margin-top:16px}
+  .dot{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid #fff;color:#5a3a00;font:700 16px 'Fredoka',sans-serif;display:flex;align-items:center;justify-content:center;opacity:.55}
+  .dot.open{opacity:1;background:rgba(255,255,255,.85)}
+  .dot.done{background:#ffcf3f;opacity:1}
+
+  #story{justify-content:flex-end;padding-bottom:30px}
+  .stage{flex:1;display:flex;align-items:center;justify-content:center}
+  .bubble{width:100%;background:#fffaf0;color:#3b2a1a;border-radius:22px;padding:16px 18px 18px;box-shadow:0 6px 0 rgba(0,0,0,.12);position:relative;min-height:120px}
+  .who{position:absolute;top:-16px;left:16px;background:#ffcf3f;color:#5a3a00;font-weight:700;padding:4px 14px;border-radius:20px;font-size:15px}
+  .bubble p{margin:6px 0 0;font-size:21px;line-height:1.3}
+  .tapnext{font-size:13px;opacity:.55;text-align:right;margin-top:6px}
+
+  #game{padding:8px 10px 10px}
+  #hud{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .lvname{font-size:17px;font-weight:700;text-align:center;flex:1}
+  .pill{background:rgba(255,255,255,.85);color:#3b2a1a;border-radius:18px;padding:5px 11px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .icon{background:rgba(255,255,255,.75);width:36px;height:36px;border-radius:50%;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
+  #stats{width:100%;display:flex;justify-content:space-between;margin-bottom:8px}
+  #wrap{flex:1;width:100%;min-height:0;position:relative}
+  canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;background:rgba(255,255,255,.22);box-shadow:inset 0 2px 10px rgba(0,0,0,.15);touch-action:none}
+
+  #overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  #overlay.on{display:flex}
+  .card{background:#fffaf0;color:#3b2a1a;border-radius:26px;padding:22px;width:100%;max-width:360px;text-align:center;animation:popin .35s cubic-bezier(.4,1.6,.6,1)}
+  @keyframes popin{from{transform:scale(.6);opacity:0}}
+  .card h3{margin:6px 0;font-size:28px}
+  .card p{margin:6px 0;font-size:17px}
+  .stars{font-size:40px;letter-spacing:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="title" class="screen on">
+    <h1>Eggbert's<br>Big Trip</h1>
+    <h2>to Planet Shmeg</h2>
+    <div class="pair">
+      <div class="bob" id="tEgg"></div>
+      <div class="heart">💛</div>
+      <div class="bob2" id="tQueen"></div>
+    </div>
+    <div class="dots" id="dots"></div>
+    <button class="big" id="playBtn">Play</button>
+    <button class="ghost" id="resetBtn" style="display:none">Start over</button>
+  </div>
+
+  <div id="story" class="screen">
+    <div class="stage" id="stage"></div>
+    <div class="bubble">
+      <div class="who" id="who"></div>
+      <p id="line"></p>
+      <div class="tapnext">tap to continue ▸</div>
+    </div>
+  </div>
+
+  <div id="game" class="screen">
+    <div id="hud">
+      <button class="icon" id="homeBtn">🏠</button>
+      <div class="lvname" id="lvname"></div>
+      <button class="icon" id="muteBtn">🔊</button>
+    </div>
+    <div id="stats">
+      <div class="pill" id="lives"></div>
+      <div class="pill" id="left"></div>
+      <div class="pill" id="score"></div>
+    </div>
+    <div id="wrap"><canvas id="cv"></canvas></div>
+  </div>
+</div>
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script>
+/* ---------------- Characters (SVG) ---------------- */
+const EGG="M50 6 C78 6 94 52 92 74 C90 98 70 106 50 106 C30 106 10 98 8 74 C6 52 22 6 50 6Z";
+function eggbert(size=90,mood="happy"){
+  const mouth=mood==="worried"?'<ellipse cx="50" cy="80" rx="6" ry="7" fill="#5a2a1a"/>':'<path d="M36 74 Q50 90 64 74" stroke="#5a2a1a" stroke-width="4" fill="#ff8a7a" stroke-linecap="round"/>';
+  return `<svg width="${size}" height="${size*1.12}" viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>
+  <path d="${EGG}" fill="#fff4dc" stroke="#d9b680" stroke-width="3"/><path d="M30 22 Q24 34 24 46" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="38" cy="56" rx="6" ry="8" fill="#2b1a10"/><ellipse cx="62" cy="56" rx="6" ry="8" fill="#2b1a10"/><circle cx="40" cy="53" r="2.2" fill="#fff"/><circle cx="64" cy="53" r="2.2" fill="#fff"/>
+  <ellipse cx="28" cy="70" rx="6" ry="3.5" fill="#ffb3a0" opacity=".6"/><ellipse cx="72" cy="70" rx="6" ry="3.5" fill="#ffb3a0" opacity=".6"/>${mouth}</svg>`;
+}
+function queen(size=104){
+  return `<svg width="${size}" height="${size*1.4}" viewBox="0 0 100 140"><ellipse cx="50" cy="136" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>
+  <g transform="translate(0,28)"><path d="${EGG}" fill="#ffe8ee" stroke="#e3a3b4" stroke-width="3"/><path d="M30 22 Q24 34 24 46" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="38" cy="56" rx="6" ry="8" fill="#2b1a10"/><ellipse cx="62" cy="56" rx="6" ry="8" fill="#2b1a10"/><circle cx="40" cy="53" r="2.2" fill="#fff"/><circle cx="64" cy="53" r="2.2" fill="#fff"/>
+  <path d="M31 50 l-5 -4 M33 47 l-3 -6 M69 50 l5 -4 M67 47 l3 -6" stroke="#2b1a10" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="28" cy="70" rx="7" ry="4" fill="#ff8fab" opacity=".7"/><ellipse cx="72" cy="70" rx="7" ry="4" fill="#ff8fab" opacity=".7"/>
+  <path d="M40 75 Q50 86 60 75 Q50 80 40 75Z" fill="#e0245e" stroke="#e0245e" stroke-width="3" stroke-linejoin="round"/></g>
+  <path d="M28 36 L30 14 L40 26 L50 6 L60 26 L70 14 L72 36 Z" fill="#ffcf3f" stroke="#d99a00" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="50" cy="28" r="4" fill="#e0245e"/><circle cx="36" cy="31" r="2.6" fill="#4cc9f0"/><circle cx="64" cy="31" r="2.6" fill="#4cc9f0"/>
+  <circle cx="30" cy="14" r="2.5" fill="#ffcf3f"/><circle cx="50" cy="6" r="3" fill="#ffcf3f"/><circle cx="70" cy="14" r="2.5" fill="#ffcf3f"/></svg>`;
+}
+function friendArt(size=120){
+  return `<svg width="${size}" height="${size*1.12}" viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>
+  <path d="${EGG}" fill="#6b5a7a" opacity=".85"/><text x="50" y="72" text-anchor="middle" font-size="40" font-family="Fredoka" fill="#fff" font-weight="700">?</text></svg>`;
+}
+const CAST={egg:{name:"Eggbert",art:m=>eggbert(130,m)},queen:{name:"Queen Shmeg",art:()=>queen(140)},friend:{name:"His Friend",art:()=>friendArt(120)}};
+
+/* ---------------- Levels ----------------
+   c = cardboard carton (1 hit)   w = foam carton (2 hits)
+   g = golden carton (drops a power-up)   x = metal feed bin (unbreakable)
+   p = royal Shmeg carton (3 hits)                                         */
+const LEVELS=[
+ {name:"The Henhouse",bg:"",speed:.44,fall:12,extra:1,mix:"cccccg",map:[
+   "ccccccccc",
+   "ccccgcccc",
+   "ccccccccc",
+   ".ccccccc."],
+  before:[["egg","Friend! A letter from Planet Shmeg. Queen Shmeg misses me!"],
+          ["friend","Then we'll get you there. The farm's rocket is locked up behind a wall of egg cartons."],
+          ["egg","Egg cartons? My one weakness.","worried"],
+          ["friend","Bounce off the carton tray. Break the cartons. Don't fall off the bottom."],
+          ["friend","And hurry. The cartons keep coming down. If they reach your tray, it's over."],
+          ["egg","Why is this farm like this?","worried"]]},
+ {name:"The Chicken Coop",bg:"",speed:.47,fall:11,extra:2,mix:"ccccwg",map:[
+   "ccccccccc",
+   "cwcccccwc",
+   "ccccgcccc",
+   ".ccwcwcc."],
+  before:[["egg","Friend, the hens are staring at me.","worried"],
+          ["friend","They think you're one of theirs. Don't make it weird."],
+          ["friend","See the white foam cartons? Those take two hits."]]},
+ {name:"The Barn Loft",bg:"",speed:.5,fall:10,extra:3,mix:"cccccwwg",map:[
+   "wwwwwwwww",
+   "ccccccccc",
+   "cwcgcgcwc",
+   "ccccccccc",
+   "w.w.w.w.w"],
+  before:[["friend","The loft's full of foam cartons. Hit those twice."],
+          ["egg","My friend, my head is getting sore.","worried"],
+          ["friend","You're an egg. Your whole body is a head."]]},
+ {name:"The Pig Pen",bg:"",speed:.52,fall:9.5,extra:4,mix:"ccccwwwg",map:[
+   "wcwcwcwcw",
+   "ccccccccc",
+   "wwcgcgcww",
+   "ccccccccc",
+   "c.w.c.w.c"],
+  before:[["friend","The pigs knocked a whole stack of cartons into the pen."],
+          ["egg","Why do the pigs have egg cartons, my friend?"],
+          ["friend","Nobody on this farm asks questions. That's the rule."]]},
+ {name:"Down by the Bayou",bg:"bayou",speed:.55,fall:9,extra:5,mix:"ccccwwwgx",map:[
+   "ccccccccc",
+   "cwwcgcwwc",
+   "x.xcccx.x",
+   "ccwwwwwcc",
+   "cc.x.x.cc",
+   "gc.....cg"],
+  before:[["egg","Friend, why is the rocket key out by the bayou?"],
+          ["friend","No questions. And watch out for the metal feed bins. Those don't break."],
+          ["egg","Noted, my friend."]]},
+ {name:"Gator Swamp",bg:"bayou",speed:.57,fall:8.5,extra:6,mix:"cccwwwgxx",map:[
+   "xcccxcccx",
+   "cwwwcwwwc",
+   "cwgwcwgwc",
+   "x.c.x.c.x",
+   "ccwwwwwcc",
+   "w.......w"],
+  before:[["egg","Friend… that log just blinked.","worried"],
+          ["friend","That's not a log. Keep bouncing."],
+          ["friend","More metal bins out here. Aim for the gaps."]]},
+ {name:"The Launch Pad",bg:"launch",speed:.59,fall:8,extra:7,mix:"cccwwwwgx",map:[
+   "....w....",
+   "...www...",
+   "..wcgcw..",
+   "..wcccw..",
+   ".xwcccwx.",
+   "xwwgcgwwx",
+   "x.w...w.x"],
+  before:[["friend","The rocket's behind these cartons. Smash through and you're off."],
+          ["egg","Friend… will you come with me?"],
+          ["friend","Somebody has to watch the farm."]]},
+ {name:"Liftoff!",bg:"space",speed:.61,fall:7.5,extra:8,move:true,mix:"cccwwwwgx",map:[
+   ".w.w.w.w.",
+   ".cwcwcwc.",
+   ".x.cgc.x.",
+   ".wcwcwcw.",
+   ".c.c.c.c."],
+  before:[["egg","Friend, I'm in space! Can you hear me?"],
+          ["friend","(over the radio) Loud and clear. Space cartons ahead. Same rules, just floatier."],
+          ["egg","Why are there egg cartons in space?","worried"],
+          ["friend","What did I say about questions?"]]},
+ {name:"Planet Shmeg",bg:"shmeg",speed:.63,fall:7,extra:10,move:true,mix:"ccwwwppgx",map:[
+   ".ppppppp.",
+   ".pwwgwwp.",
+   ".pcccccp.",
+   ".gcxcxcg.",
+   ".ppppppp."],
+  before:[["egg","Planet Shmeg! Friend, I made it!"],
+          ["queen","Who dares bounce on my planet? Break through the royal cartons and prove it's really you."],
+          ["queen","Royal purple cartons take three hits. We build them sturdy on Shmeg."],
+          ["egg","It's me, my queen!"]]},
+ {name:"The Queen's Palace",bg:"shmeg",speed:.66,fall:6.5,extra:12,move:true,mix:"cwwwpppgx",map:[
+   ".p.p.p.p.",
+   ".ppppppp.",
+   ".pwwgwwp.",
+   ".pxpppxp.",
+   ".pwcccwp.",
+   ".gpwwwpg.",
+   ".p.....p."],
+  before:[["queen","So it IS you. But a queen must be sure."],
+          ["queen","The palace guards have stacked every carton on Shmeg against the throne room door."],
+          ["egg","Of course they have.","worried"],
+          ["queen","Break through, my sweet egg, and the throne room is yours."]]}
+];
+const ENDING=[["queen","Eggbert! You came all this way?"],
+              ["egg","For you, my queen, I'd bounce across the whole galaxy."],
+              ["friend","(back on the farm) He made it. Good egg."]];
+const LOSE_LINES=["Back on the tray. Try that again.","Close one. Go again.","Eggs bounce back. One more try."];
+
+/* ---------------- Save & sound ---------------- */
+let save={done:0}; try{save=JSON.parse(localStorage.getItem("eggbert-bb"))||save}catch(e){}
+const persist=()=>{try{localStorage.setItem("eggbert-bb",JSON.stringify(save))}catch(e){}};
+let muted=false; try{muted=localStorage.getItem("eggbert-mute")==="1"}catch(e){}
+let ac=null;
+function tone(freqs,type,dur,vol){
+  if(muted) return;
+  try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime; o.type=type; o.connect(g); g.connect(ac.destination);
+    freqs.forEach((f,i)=>o.frequency.setValueAtTime(f,t+i*dur/freqs.length));
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const SFX={
+  bounce:()=>tone([330],"sine",.08,.12),
+  hit:()=>tone([520],"triangle",.07,.12),
+  brk:()=>tone([700,900],"triangle",.12,.14),
+  metal:()=>tone([1200],"square",.05,.04),
+  power:()=>tone([523,659,784,1047],"square",.32,.07),
+  lose:()=>tone([400,300,200],"sawtooth",.4,.08),
+  win:()=>tone([523,659,784,1047,1319],"triangle",.7,.15)
+};
+
+/* ---------------- Screens ---------------- */
+const $=id=>document.getElementById(id);
+function setBg(bg){document.body.className=bg||""}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function renderTitle(){
+  stopLoop(); setBg("");
+  $("tEgg").innerHTML=eggbert(100); $("tQueen").innerHTML=queen(104);
+  $("dots").innerHTML=LEVELS.map((_,i)=>`<button class="dot ${i<save.done?'done':i===save.done?'open':''}" data-i="${i}">${i<=save.done?i+1:'🔒'}</button>`).join("");
+  document.querySelectorAll(".dot").forEach(d=>d.onclick=()=>{const i=+d.dataset.i; if(i<=save.done){SFX.hit(); startLevel(Math.min(i,LEVELS.length-1),true);}});
+  $("playBtn").textContent=save.done===0?"Play":save.done>=LEVELS.length?"Play again":`Continue · Level ${save.done+1}`;
+  $("resetBtn").style.display=save.done>0?"":"none";
+  show("title");
+}
+$("playBtn").onclick=()=>{SFX.hit(); startLevel(save.done>=LEVELS.length?0:save.done,true)};
+$("resetBtn").onclick=()=>{save.done=0;persist();renderTitle()};
+$("homeBtn").onclick=()=>renderTitle();
+$("muteBtn").onclick=()=>{muted=!muted;try{localStorage.setItem("eggbert-mute",muted?"1":"0")}catch(e){}$("muteBtn").textContent=muted?"🔇":"🔊"};
+$("muteBtn").textContent=muted?"🔇":"🔊";
+
+let storyQ=[],storyThen=null;
+function story(lines,then,bg){setBg(bg);storyQ=[...lines];storyThen=then;show("story");nextLine()}
+function nextLine(){
+  if(!storyQ.length){const t=storyThen;storyThen=null;t&&t();return}
+  const [who,text,mood]=storyQ.shift();
+  $("stage").innerHTML=CAST[who].art(mood); $("who").textContent=CAST[who].name; $("line").textContent=text;
+}
+$("story").onclick=()=>{SFX.bounce();nextLine()};
+function overlay(html){$("card").innerHTML=html;$("overlay").classList.add("on")}
+function closeOverlay(){$("overlay").classList.remove("on")}
+
+/* ---------------- Game ---------------- */
+const cv=$("cv"), ctx=cv.getContext("2d");
+let rowH,topY,drop,dragX=null,padStart=0,moved=false, W,H,DPR, L,lvIdx, bricks,balls,drops,parts, paddle, lives,score, held, baseSpeed,speedMul, wideT,slowT, raf=null,last=0,clock=0, running=false;
+const COLS=9;
+
+function resize(){
+  const r=$("wrap").getBoundingClientRect(); DPR=window.devicePixelRatio||1;
+  W=r.width; H=r.height; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function startLevel(i,withStory){
+  lvIdx=i; L=LEVELS[i];
+  if(withStory) story(L.before,setup,L.bg); else setup();
+}
+function setup(){
+  setBg(L.bg); show("game"); resize();
+  $("lvname").textContent=`${lvIdx+1}. ${L.name}`;
+  const pad=8,gap=4,bw=(W-pad*2-gap*(COLS-1))/COLS,bh=Math.min(bw*.52,26);
+  bricks=[]; rowH=bh+gap; topY=40; drop=0;
+  const add=(ch,r,c)=>{ if(ch===".")return; const hp={c:1,w:2,g:1,x:Infinity,p:3}[ch];
+    bricks.push({x0:pad+c*(bw+gap),x:pad+c*(bw+gap),row:r,y:0,w:bw,h:bh,type:ch,hp,max:hp}); };
+  L.map.forEach((row,r)=>[...row].forEach((ch,c)=>add(ch,r,c)));
+  for(let i=1;i<=L.extra;i++){ let metal=0;
+    for(let c=0;c<COLS;c++){ if(L.move&&(c===0||c===COLS-1)) continue; if(Math.random()<.14) continue;
+      let ch=L.mix[Math.floor(Math.random()*L.mix.length)]; if(ch==="x"&&metal++) ch="c"; add(ch,-i,c); } }
+  placeBricks();
+  lives=3; score=0; drops=[]; parts=[]; wideT=0; slowT=0; speedMul=1;
+  baseSpeed=H*L.speed;
+  paddle={x:W/2,tx:W/2,vx:0,y:H-30,w:W*.32,h:20};
+  resetBall(); hud(); stopLoop(); running=true; last=performance.now(); raf=requestAnimationFrame(loop);
+}
+function resetBall(){ balls=[{x:paddle.x,y:paddle.y-22,vx:0,vy:0,r:Math.max(11,W*.034),rot:0,main:true}]; held=true; }
+function hud(){
+  $("lives").textContent="🥚".repeat(Math.max(0,lives))||"—";
+  $("left").textContent="📦 "+bricks.filter(b=>b.hp!==Infinity).length;
+  $("score").textContent="⭐ "+score;
+}
+function placeBricks(){ for(const b of bricks) b.y=topY+b.row*rowH+drop; }
+function launch(){ if(!held) return; held=false; const a=(Math.random()*.5-.25); const s=baseSpeed; balls[0].vx=s*Math.sin(a); balls[0].vy=-s*Math.cos(a); SFX.bounce(); }
+
+/* input */
+function px(e){const r=cv.getBoundingClientRect();return e.clientX-r.left}
+cv.addEventListener("pointerdown",e=>{ e.preventDefault(); if(!paddle) return; try{cv.setPointerCapture(e.pointerId)}catch(_){} dragX=px(e); padStart=paddle.tx; moved=false; });
+cv.addEventListener("pointermove",e=>{ if(dragX==null||!paddle) return; const d=px(e)-dragX; if(Math.abs(d)>6) moved=true; paddle.tx=Math.max(paddle.w/2,Math.min(W-paddle.w/2,padStart+d*1.15)); });
+const endDrag=()=>{ if(dragX!=null && !moved) launch(); dragX=null; };
+cv.addEventListener("pointerup",endDrag); cv.addEventListener("pointercancel",()=>{dragX=null});
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) running=false; else if($("game").classList.contains("on")&&!$("overlay").classList.contains("on")){ running=true; last=performance.now(); }});
+window.addEventListener("resize",()=>{ if($("game").classList.contains("on")){ const oW=W; resize(); const k=W/oW; bricks.forEach(b=>{b.x*=k;b.x0*=k;b.w*=k}); paddle.y=H-30; paddle.w*=k; paddle.tx*=k; paddle.x*=k; }});
+
+function stopLoop(){ if(raf) cancelAnimationFrame(raf); raf=null; running=false; }
+function loop(t){
+  raf=requestAnimationFrame(loop);
+  let dt=Math.min(.033,(t-last)/1000); last=t;
+  if(running){ update(dt); }
+  draw();
+}
+function curSpeed(){ return baseSpeed*speedMul*(slowT>0?.7:1); }
+function update(dt){
+  clock+=dt;
+  if(wideT>0) wideT-=dt; if(slowT>0) slowT-=dt;
+  const targetW=W*.32*(wideT>0?1.45:1); paddle.w+=(targetW-paddle.w)*Math.min(1,dt*10);
+  const px0=paddle.x;
+  paddle.x+=(paddle.tx-paddle.x)*Math.min(1,dt*30);   // light smoothing
+  paddle.x=Math.max(paddle.w/2,Math.min(W-paddle.w/2,paddle.x));
+  paddle.vx=(paddle.x-px0)/Math.max(dt,.001);
+  if(!held){ drop+=rowH/L.fall*dt; }
+  placeBricks();
+  const danger=paddle.y-paddle.h/2-44;
+  for(const k of bricks) if(k.hp===Infinity && k.y>danger) k.gone=true;
+  bricks=bricks.filter(k=>!k.gone);
+  if(bricks.some(k=>k.hp!==Infinity && k.y+k.h>=danger)) return lose("reach");
+  if(L.move){ const off=Math.sin(clock*1.1)*bricks[0]?.w*.55||0; bricks.forEach(b=>b.x=b.x0+off); }
+
+  if(held){ balls[0].x=paddle.x; balls[0].y=paddle.y-paddle.h/2-4-balls[0].r; }
+  else for(const b of balls){
+    // keep speed consistent with power-ups
+    const sp=Math.hypot(b.vx,b.vy)||1, want=curSpeed(); b.vx*=want/sp; b.vy*=want/sp;
+    const steps=Math.ceil(want*dt/(b.r*.5));
+    for(let s=0;s<steps;s++){ b.py=b.y; b.x+=b.vx*dt/steps; b.y+=b.vy*dt/steps; collide(b); if(b.dead) break; }
+    b.rot+=b.vx*dt*.02;
+  }
+  balls=balls.filter(b=>!b.dead);
+  if(!held && balls.length===0){
+    lives--; SFX.lose(); hud();
+    if(lives<=0) return lose();
+    wideT=0; slowT=0; resetBall();
+  } else if(!balls.some(b=>b.main) && !held){ balls[0].main=true; }
+
+  for(const d of drops){ d.y+=H*.32*dt;
+    if(d.y>paddle.y-paddle.h && d.y<paddle.y+paddle.h && Math.abs(d.x-paddle.x)<paddle.w/2+12){ d.dead=true; power(d.kind); }
+    if(d.y>H+20) d.dead=true; }
+  drops=drops.filter(d=>!d.dead);
+  for(const p of parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=900*dt; p.life-=dt; p.a+=p.va*dt; }
+  parts=parts.filter(p=>p.life>0);
+  if(!bricks.some(b=>b.hp!==Infinity)) win();
+}
+function collide(b){
+  if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);SFX.bounce()}
+  if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx);SFX.bounce()}
+  if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);SFX.bounce()}
+  if(b.y-b.r>H){b.dead=true;return}
+  // tray
+  const p=paddle;
+  const top=p.y-p.h/2-4;
+  if(b.vy>0 && b.y+b.r>=top && b.py+b.r<=top+4 && b.x>=p.x-p.w/2-b.r*.7 && b.x<=p.x+p.w/2+b.r*.7){
+    // where it lands on the tray sets the angle (center = straight up, edges = up to ~60°), tray movement adds a little spin
+    const off=Math.max(-1,Math.min(1,(b.x-p.x)/(p.w/2)));
+    let a=off*1.0 + Math.max(-.2,Math.min(.2,p.vx*.00025));
+    a=Math.max(-1.05,Math.min(1.05,a));
+    const s=curSpeed(); b.vx=s*Math.sin(a); b.vy=-s*Math.cos(a); b.y=top-b.r-.5; b.squash=1; SFX.bounce(); return;
+  }
+  for(const k of bricks){
+    if(k.y+k.h<0) continue;
+    const cx=Math.max(k.x,Math.min(b.x,k.x+k.w)), cy=Math.max(k.y,Math.min(b.y,k.y+k.h));
+    const dx=b.x-cx, dy=b.y-cy;
+    if(dx*dx+dy*dy<b.r*b.r){
+      const nx=(b.x-(k.x+k.w/2))/(k.w/2), ny=(b.y-(k.y+k.h/2))/(k.h/2);
+      if(Math.abs(nx)>Math.abs(ny)){ b.vx=Math.sign(nx)*Math.abs(b.vx); b.x=nx>0?k.x+k.w+b.r:k.x-b.r; }
+      else { b.vy=Math.sign(ny)*Math.abs(b.vy); b.y=ny>0?k.y+k.h+b.r:k.y-b.r; }
+      if(Math.abs(b.vy)<curSpeed()*.25){ b.vy=Math.sign(b.vy||-1)*curSpeed()*.3; } // avoid flat loops
+      hitBrick(k); return;
+    }
+  }
+}
+function hitBrick(k){
+  if(k.hp===Infinity){ SFX.metal(); return; }
+  k.hp--; score+=10;
+  if(k.hp>0){ SFX.hit(); burst(k,4); hud(); return; }
+  SFX.brk(); burst(k,10); score+=k.max*15;
+  bricks.splice(bricks.indexOf(k),1);
+  speedMul=Math.min(1.35,speedMul+.012);
+  if(k.type==="g"||Math.random()<.09){
+    const kinds=["wide","multi","slow","life"], kind=k.type==="g"?kinds[Math.floor(Math.random()*3)]:kinds[Math.floor(Math.random()*4)];
+    drops.push({x:k.x+k.w/2,y:k.y+k.h/2,kind});
+  }
+  hud();
+}
+function burst(k,n){
+  const col={c:"#c99a66",w:"#e8eef2",g:"#ffcf3f",p:"#c77dff"}[k.type];
+  for(let i=0;i<n;i++) parts.push({x:k.x+Math.random()*k.w,y:k.y+Math.random()*k.h,vx:(Math.random()-.5)*260,vy:-Math.random()*200,life:.7,a:0,va:(Math.random()-.5)*12,s:3+Math.random()*5,col});
+}
+const DROP_ICON={wide:"↔️",multi:"🥚",slow:"🐢",life:"❤️"};
+const DROP_NAME={wide:"Big tray!",multi:"Egg siblings!",slow:"Slow-mo!",life:"+1 life!"};
+let toast={t:0,txt:""};
+function power(kind){
+  SFX.power(); toast={t:1.4,txt:DROP_NAME[kind]}; score+=25;
+  if(kind==="wide") wideT=12;
+  if(kind==="slow") slowT=9;
+  if(kind==="life") lives=Math.min(5,lives+1);
+  if(kind==="multi"){
+    const src=balls.find(b=>b.main)||balls[0]; if(!src||held) return;
+    for(const a of [-.5,.5]){ const s=curSpeed(); balls.push({x:src.x,y:src.y,vx:s*Math.sin(a),vy:-s*Math.cos(a),r:src.r*.9,rot:0,main:false}); }
+  }
+  hud();
+}
+
+/* ---------------- Drawing ---------------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function drawCarton(k){
+  const {x,y,w,h,type}=k;
+  const pal={c:["#d6ad7b","#b98a57","#a87a48"],w:["#f4f7fa","#cfd8df","#b0bcc6"],g:["#ffd84a","#e0a800","#c98a00"],p:["#d9a2ff","#9b5de5","#7a3fc4"],x:["#9aa3ad","#6c757f","#4f5761"]}[type];
+  rr(x,y,w,h,5); ctx.fillStyle=pal[0]; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle=pal[2]; ctx.stroke();
+  if(type==="x"){ // metal bin with rivets and stripes
+    ctx.strokeStyle=pal[1]; ctx.lineWidth=2; for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(x+3,y+h*i/3);ctx.lineTo(x+w-3,y+h*i/3);ctx.stroke()}
+    ctx.fillStyle=pal[2]; [[4,4],[w-4,4],[4,h-4],[w-4,h-4]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(x+a,y+b,1.6,0,7);ctx.fill()}); return;
+  }
+  // lid line + egg cups (2 rows x 3)
+  ctx.fillStyle=pal[1]; ctx.fillRect(x+2,y+h*.22,w-4,1.5);
+  for(let i=0;i<3;i++) for(let j=0;j<2;j++){ ctx.beginPath(); ctx.ellipse(x+w*(i+.5)/3,y+h*.42+j*h*.3,w*.11,h*.12,0,0,7); ctx.fillStyle=pal[1]; ctx.fill(); }
+  if(type==="g"){ ctx.fillStyle="#fff"; ctx.font=`${h*.55}px serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("✨",x+w/2,y+h*.55); }
+  // cracks for damaged cartons
+  const dmg=k.max-k.hp;
+  if(dmg>0){ ctx.strokeStyle="rgba(60,30,10,.7)"; ctx.lineWidth=1.5; ctx.beginPath();
+    ctx.moveTo(x+w*.3,y+1); ctx.lineTo(x+w*.4,y+h*.4); ctx.lineTo(x+w*.32,y+h*.65); ctx.lineTo(x+w*.45,y+h-1);
+    if(dmg>1){ ctx.moveTo(x+w*.75,y+1); ctx.lineTo(x+w*.65,y+h*.5); ctx.lineTo(x+w*.78,y+h-1); }
+    ctx.stroke(); }
+}
+function drawEgg(b){
+  ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.rot);
+  const r=b.r;
+  ctx.beginPath(); ctx.ellipse(0,0,r*.86,r*1.05,0,0,7); ctx.fillStyle=b.main?"#fff4dc":"#e9c9a0"; ctx.fill();
+  ctx.lineWidth=1.5; ctx.strokeStyle=b.main?"#d9b680":"#b98a57"; ctx.stroke();
+  ctx.fillStyle="#2b1a10"; ctx.beginPath(); ctx.ellipse(-r*.28,-r*.05,r*.11,r*.16,0,0,7); ctx.ellipse(r*.28,-r*.05,r*.11,r*.16,0,0,7); ctx.fill();
+  ctx.beginPath(); ctx.strokeStyle="#5a2a1a"; ctx.lineWidth=Math.max(1.2,r*.1); ctx.arc(0,r*.25,r*.25,.2,Math.PI-.2); ctx.stroke();
+  ctx.restore();
+}
+function drawNest(){ // the bottom egg-carton tray: longer, blue pulp, open cups on top
+  const p=paddle, x=p.x-p.w/2, y=p.y-p.h/2, w=p.w, h=p.h, cups=Math.max(5,Math.round(w/26)), cw=w/cups;
+  ctx.save();
+  // cups along the top edge
+  for(let i=0;i<cups;i++){ const cx=x+cw*(i+.5);
+    ctx.beginPath(); ctx.ellipse(cx,y+3,cw*.46,h*.42,0,Math.PI,0); ctx.fillStyle="#9fd3e6"; ctx.fill();
+    ctx.strokeStyle="#4f8ea6"; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx,y+3,cw*.28,h*.22,0,Math.PI,0); ctx.fillStyle="#6fb0c8"; ctx.fill(); }
+  // body
+  rr(x,y+2,w,h-2,6); ctx.fillStyle="#b9e3f1"; ctx.fill(); ctx.strokeStyle="#4f8ea6"; ctx.lineWidth=2; ctx.stroke();
+  // ridges + label
+  ctx.strokeStyle="rgba(79,142,166,.45)"; ctx.lineWidth=1.2;
+  for(let i=1;i<cups;i++){ ctx.beginPath(); ctx.moveTo(x+cw*i,y+5); ctx.lineTo(x+cw*i,y+h-2); ctx.stroke(); }
+  const lw=Math.min(w*.4,70); rr(p.x-lw/2,y+h*.38,lw,h*.46,4); ctx.fillStyle="#fffaf0"; ctx.fill();
+  ctx.fillStyle="#4f8ea6"; ctx.font=`700 ${h*.36}px Fredoka, sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("FARM FRESH",p.x,y+h*.62);
+  ctx.restore();
+}
+function draw(){
+  if(!bricks) return;
+  ctx.clearRect(0,0,W,H);
+  const danger=paddle.y-paddle.h/2-44;
+  const low=Math.max(0,...bricks.filter(k=>k.hp!==Infinity).map(k=>k.y+k.h));
+  const near=Math.max(0,Math.min(1,1-(danger-low)/(rowH*4)));
+  ctx.save(); ctx.setLineDash([8,8]); ctx.strokeStyle=`rgba(224,36,94,${.18+near*.7})`; ctx.lineWidth=2+near*2;
+  ctx.beginPath(); ctx.moveTo(6,danger); ctx.lineTo(W-6,danger); ctx.stroke(); ctx.restore();
+  bricks.forEach(k=>{ if(k.y+k.h>0) drawCarton(k); });
+  const hiddenRows=new Set(bricks.filter(k=>k.y+k.h<=0&&k.hp!==Infinity).map(k=>k.row)).size;
+  if(hiddenRows){ ctx.font="600 13px Fredoka, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    const t=`▼ ${hiddenRows} more row${hiddenRows>1?"s":""} coming`, tw=ctx.measureText(t).width+24;
+    rr(W/2-tw/2,6,tw,22,11); ctx.fillStyle="rgba(0,0,0,.45)"; ctx.fill(); ctx.fillStyle="#fff"; ctx.fillText(t,W/2,17.5); }
+  for(const p of parts){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.globalAlpha=Math.max(0,p.life/.7); ctx.fillStyle=p.col; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s); ctx.restore(); }
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  for(const d of drops){ ctx.beginPath(); ctx.arc(d.x,d.y,14,0,7); ctx.fillStyle="rgba(255,255,255,.9)"; ctx.fill(); ctx.strokeStyle="#ffcf3f"; ctx.lineWidth=3; ctx.stroke(); ctx.font="16px serif"; ctx.fillText(DROP_ICON[d.kind],d.x,d.y+1); }
+  drawNest(); balls.forEach(drawEgg);
+  ctx.font="600 17px Fredoka, sans-serif";
+  if(held&&running){ ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillText("Drag to move · tap to launch",W/2,H*.62); }
+  if(toast.t>0){ toast.t-=1/60; ctx.globalAlpha=Math.min(1,toast.t*2); ctx.font="700 24px Fredoka, sans-serif"; ctx.fillStyle="#fff"; ctx.strokeStyle="#c77d00"; ctx.lineWidth=4; ctx.strokeText(toast.txt,W/2,H*.55); ctx.fillText(toast.txt,W/2,H*.55); ctx.globalAlpha=1; }
+}
+
+/* ---------------- Win / lose ---------------- */
+function win(){
+  running=false; SFX.win();
+  const stars=lives>=3?3:lives===2?2:1;
+  if(save.done<lvIdx+1){save.done=lvIdx+1;persist()}
+  const lastLv=lvIdx===LEVELS.length-1;
+  overlay(`${eggbert(80)}<h3>Cartons cleared!</h3><div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div><p>Score ${score}</p>
+   <button class="big" id="nextBtn">${lastLv?"See the ending":"Next level"}</button>`);
+  $("nextBtn").onclick=()=>{closeOverlay(); stopLoop(); lastLv?ending():startLevel(lvIdx+1,true)};
+}
+function lose(reason){
+  running=false; SFX.lose();
+  overlay(`${friendArt(70)}<h3>${reason==="reach"?"The cartons reached the tray!":"Eggbert's out of lives"}</h3><p>“${LOSE_LINES[Math.floor(Math.random()*LOSE_LINES.length)]}”</p>
+   <button class="big" id="retryBtn">Try again</button><br><button class="ghost" id="quitBtn">Home</button>`);
+  $("retryBtn").onclick=()=>{closeOverlay();startLevel(lvIdx,false)};
+  $("quitBtn").onclick=()=>{closeOverlay();renderTitle()};
+}
+function ending(){
+  story(ENDING,()=>{
+    overlay(`<div class="pair" style="justify-content:center;margin:0">${eggbert(80)}<div class="heart">💛</div>${queen(84)}</div>
+     <h3>Together at last</h3><p>To be continued…</p><button class="big" id="homeEnd">Home</button>`);
+    $("homeEnd").onclick=()=>{closeOverlay();renderTitle()};
+  },"shmeg");
+}
+renderTitle();
+if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
