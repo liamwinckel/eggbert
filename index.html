@@ -127,9 +127,15 @@ function queen(size=104){
   <circle cx="50" cy="28" r="4" fill="#e0245e"/><circle cx="36" cy="31" r="2.6" fill="#4cc9f0"/><circle cx="64" cy="31" r="2.6" fill="#4cc9f0"/>
   <circle cx="30" cy="14" r="2.5" fill="#ffcf3f"/><circle cx="50" cy="6" r="3" fill="#ffcf3f"/><circle cx="70" cy="14" r="2.5" fill="#ffcf3f"/></svg>`;
 }
-function friendArt(size=120){
-  return `<svg width="${size}" height="${size*1.12}" viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>
-  <path d="${EGG}" fill="#6b5a7a" opacity=".85"/><text x="50" y="72" text-anchor="middle" font-size="40" font-family="Fredoka" fill="#fff" font-weight="700">?</text></svg>`;
+function friendArt(size=120){ // his friend: a mysterious bear silhouette
+  return `<svg width="${size}" height="${size*1.12}" viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="34" ry="4" fill="rgba(0,0,0,.15)"/>
+  <g fill="#3d3248" opacity=".88">
+    <circle cx="33" cy="22" r="8"/><circle cx="67" cy="22" r="8"/>
+    <circle cx="50" cy="38" r="20"/><ellipse cx="50" cy="48" rx="10" ry="7"/>
+    <ellipse cx="50" cy="80" rx="31" ry="25"/>
+    <ellipse cx="22" cy="74" rx="8" ry="15" transform="rotate(20 22 74)"/><ellipse cx="78" cy="74" rx="8" ry="15" transform="rotate(-20 78 74)"/>
+    <ellipse cx="34" cy="103" rx="11" ry="6"/><ellipse cx="66" cy="103" rx="11" ry="6"/>
+  </g></svg>`;
 }
 const CAST={egg:{name:"Eggbert",art:m=>eggbert(130,m)},queen:{name:"Queen Shmeg",art:()=>queen(140)},friend:{name:"His Friend",art:()=>friendArt(120)}};
 
